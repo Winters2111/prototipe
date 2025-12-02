@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FIB Weapons Checkout</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0b0e14;
+      color: #e4e7eb;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 0;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 750px;
+      background: #141921;
+      padding: 35px;
+      border-radius: 16px;
+      box-shadow: 0px 0px 25px rgba(0, 115, 255, 0.2);
+      border: 1px solid #1f2630;
+      animation: fadein 0.4s ease;
+    }
+
+    @keyframes fadein {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      text-align: center;
+      color: #4aa3ff;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-bottom: 25px;
+      text-shadow: 0 0 8px rgba(0,140,255,0.5);
+    }
+
+    label {
+      display: block;
+      margin-top: 18px;
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      margin-top: 6px;
+      padding: 12px;
+      background: #1b222c;
+      border: 1px solid #2a3240;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 15px;
+      transition: all 0.2s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #4aa3ff;
+      box-shadow: 0 0 10px rgba(50,130,255,0.4);
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    button {
+      margin-top: 30px;
+      padding: 16px;
+      width: 100%;
+      background: linear-gradient(90deg, #2788ff, #4aa3ff);
+      border: none;
+      border-radius: 10px;
+      font-size: 18px;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(0, 120, 255, 0.5);
+      transition: 0.2s ease;
+    }
+
+    button:hover {
+      transform: scale(1.03);
+      box-shadow: 0 0 20px rgba(0, 120, 255, 0.75);
+    }
+
+    .status {
+      margin-top: 15px;
+      text-align: center;
+      font-weight: 600;
+      color: #4aa3ff;
+      text-shadow: 0 0 5px rgba(0, 140, 255, 0.4);
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>FIB Weapons Checkout Form</h1>
+
+    <form id="reportForm">
+
+      <label>
+        FIB Department / Division
+        <select id="department" required>
+          <option value="">Select department...</option>
+
+          <option value="Director’s Intelligence (DI)">Director’s Intelligence (DI)</option>
+          <option value="Human Resources Bureau (HRB)">Human Resources Bureau (HRB)</option>
+          <option value="Anti-Terror Force (ATF)">Anti-Terror Force (ATF)</option>
+          <option value="National Security Bureau (NSB)">National Security Bureau (NSB)</option>
+          <option value="Criminal Investigations Division (CID)">Criminal Investigations Division (CID)</option>
+          <option value="Federal Narcotics Agency (FNA)">Federal Narcotics Agency (FNA)</option>
+
+          <option value="Operations Division">Operations Division</option>
+          <option value="SWAT Tactical Unit">SWAT Tactical Unit</option>
+          <option value="Internal Affairs (IA)">Internal Affairs (IA)</option>
+          <option value="Cyber Division">Cyber Division</option>
+        </select>
+      </label>
+
+      <label>
+        Date
+        <input type="date" id="date" required>
+      </label>
+
+      <label>
+        Officer (Name / Callsign / Badge)
+        <input type="text" id="officer" placeholder="John R. | Callsign 421 | Badge 1132" required>
+      </label>
+
+      <label>
+        Weapons Taken
+        <textarea id="weapon" placeholder="Example: M4A1 – 1 pc, SIG Sauer – 2 pcs" required></textarea>
+      </label>
+
+      <button type="submit">Submit Report</button>
+    </form>
+
+    <p class="status" id="status"></p>
+  </div>
+
+  <script>
+    const WEBHOOK_URL = "https://discord.com/api/webhooks/1445466895271727204/BOH0Pyw4FRRGXsZ4MvrMD4GeDaIx7udm0L4hU1jV0tXfaZCxPb8wOm14n6iOBpGCJIKs";
+
+    document.getElementById("date").value =
+      new Date().toISOString().split("T")[0];
+
+    const form = document.getElementById("reportForm");
+    const statusEl = document.getElementById("status");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      statusEl.textContent = "Sending report...";
+
+      const department = document.getElementById("department").value;
+      const date = document.getElementById("date").value;
+      const officer = document.getElementById("officer").value.trim();
+      const weapon = document.getElementById("weapon").value.trim();
+
+      if (!department || !date || !officer || !weapon) {
+        statusEl.textContent = "Please fill all fields!";
+        return;
+      }
+
+      const fields = [
+        { name: "Department / Division", value: department },
+        { name: "Date", value: date },
+        { name: "Officer", value: officer },
+        { name: "Weapons Taken", value: weapon }
+      ];
+
+      const payload = {
+        content: "@here New FIB weapons checkout",
+        embeds: [
+          {
+            title: "FIB Weapons Report",
+            color: 3447003,
+            fields: fields
+          }
+        ]
+      };
+
+      try {
+        const res = await fetch(WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+          statusEl.textContent = "Report sent successfully ✔️";
+          form.reset();
+          document.getElementById("date").value =
+            new Date().toISOString().split("T")[0];
+        } else {
+          statusEl.textContent = "Error sending report ❌";
+        }
+      } catch {
+        statusEl.textContent = "Connection error ❌";
+      }
+    });
+  </script>
+
+</body>
+</html>
